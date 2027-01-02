@@ -7,8 +7,8 @@ included. They do not fit in one statements pull request (AGENTS.md §6.1). The 
 of the core (Sections 3 to 5): the instances, the drift, the regret exponent, the profiles, the class of
 robust learners, the constant, the assumption on the sizes and the learner Robust-Transfer, with their
 checks. The second one froze thm:main, cor:levels, lem:constant and cor:count. The third one freezes the other
-results of Appendices B to F, from prop:paid to cor:complete. The next ones are in "Plan of the next pull
-requests" below.
+results of Appendices B to F, from prop:paid to cor:complete. The fourth one freezes the exact exponents, from
+thm:exponent to lem:sanov, with their definitions. The next ones are in "Plan of the next pull requests" below.
 
 Proofs of lem:constant: `Incognita/P021/Constant.lean`. Proofs of cor:levels and cor:count: `Incognita/P021/ConstantFormulas.lean`.
 Proof of thm:main (i), with its form in expectation: `Incognita/P021/Exchange.lean` (prop:exchange), `Incognita/P021/FiniteAlternatives.lean` (lem:finite) and `Incognita/P021/LowerBound.lean`.
@@ -69,16 +69,25 @@ The names of definitions without a namespace are in `Incognita.TransferBandits`.
 | eq:own | definition | `Incognita.TransferBandits.ownProfile` (`β^π`) | decision 16; `Incognita/TransferBandits/RobustRuns.lean` |
 | cor:complete | frozen | Incognita.Statements.P021.complete_class | (i); proof: Incognita.P021.complete_class |
 | cor:complete | frozen | Incognita.Statements.P021.complete_class_pulls | (ii), decision 16; proof: Incognita.P021.complete_class_pulls |
-| thm:exponent | theorem | not yet | planned: exact exponents |
-| lem:low | lemma | not yet | planned: exact exponents |
-| cor:sharp | corollary | not yet | planned: exact exponents |
-| def:robust-T | definition | not yet | planned: exact exponents |
-| thm:logsize | theorem | not yet | planned: exact exponents |
-| lem:sanov | lemma | not yet | planned: exact exponents |
-| cor:logsize | corollary | not yet | planned: exact exponents |
-| def:collected | definition | not yet | planned: exact exponents |
-| thm:bandit-source | theorem | not yet | planned: exact exponents |
-| lem:lucky | lemma | not yet | planned: exact exponents |
+| eq:r | definition | `Incognita.TransferBandits.lowStartRatio` (`r`) | decision 17; `Incognita/TransferBandits/RobustExponent.lean` |
+| thm:exponent | frozen | Incognita.Statements.P021.exponent_lower | (i), decisions 17, 18 |
+| thm:exponent | frozen | Incognita.Statements.P021.exponent_exact | (ii) |
+| lem:low | frozen | Incognita.Statements.P021.low_start | decision 14 |
+| cor:sharp | frozen | Incognita.Statements.P021.bernoulli_ratio | (i) |
+| cor:sharp | frozen | Incognita.Statements.P021.profile_sharp | (ii), decision 19 |
+| def:robust-T | definition | `Incognita.TransferBandits.IsRobustTransferT`, `robustIndexAt` (the index at a level `ℓ`) | decision 20; `Incognita/TransferBandits/RobustTransfer.lean` |
+| eq:Eu, eq:Gammau | definition | `Incognita.TransferBandits.remainingEvidence` (`ℰ_u`), `logExponentAt` (`Γ_u`), `logExponent` (`Γ^log`) | decision 21; `RobustExponent.lean` |
+| eq:has | definition | `Incognita.TransferBandits.HasLogSourceBound`; the hypothesis of thm:exponent (i): `HasLargeSourceBound` | decision 18; `RobustExponent.lean` |
+| thm:logsize | frozen | Incognita.Statements.P021.log_sources_exponent | (i), decision 21 |
+| thm:logsize | frozen | Incognita.Statements.P021.horizon_conclusions | (ii), the conclusions of thm:main, decision 20 |
+| thm:logsize | frozen | Incognita.Statements.P021.horizon_exponent | (ii), the exponent |
+| thm:logsize | frozen | Incognita.Statements.P021.log_sources_lower | (iii) |
+| thm:logsize | frozen | Incognita.Statements.P021.log_sources_lower_anytime | (iv) |
+| lem:sanov | frozen | Incognita.Statements.P021.empirical_functional | decision 22 |
+| cor:logsize | corollary | not yet | planned: exact exponents, second part |
+| def:collected | definition | not yet | planned: exact exponents, second part |
+| thm:bandit-source | theorem | not yet | planned: exact exponents, second part |
+| lem:lucky | lemma | not yet | planned: exact exponents, second part |
 | def:worst | definition | not yet | planned: worst case |
 | def:handicap | definition | not yet | planned: worst case |
 | thm:worst | theorem | not yet | planned: worst case |
@@ -141,6 +150,12 @@ The names of definitions without a namespace are in `Incognita.TransferBandits`.
 | `lastUnderestimate` | `dInf_le_add_of_lastUnderestimate_lt` (after `τ` samples no level of `[0, x]` is underestimated by more than `η`); limit case `lastUnderestimate_zero` (`x = 0`) |
 | `IsRobustTransferRule` | witness `exists_isRobustTransferRule` (for every profile, with measurable choice functions); known case `isRobustTransferRule_iff` (for each value of the randomisation, the learner has the property `IsRobustTransfer`) |
 | `ownProfile` | `isRobustnessProfile_ownProfile` (it is a profile), `isRobustUnder_ownProfile` (the learner is robust for it), `ownProfile_le` (it is the least such profile) |
+| `robustIndexAt` | known case `robustIndexAt_log` (at the level `log t`, it is `U_a(t)`); `measurable_robustIndexAt` |
+| `IsRobustTransferT` | witness `exists_isRobustTransferT` (it exists for every profile) |
+| `lowStartRatio` | `one_le_lowStartRatio`, `lowStartRatio_ne_top` (`r ∈ [1, ∞)`, as eq:r says) |
+| `HasLargeSourceBound`, `HasLogSourceBound` | witnesses `Incognita.P021.constLearner_hasLargeSourceBound`, `constLearner_hasLogSourceBound` (a learner that never pulls the arm) |
+| `remainingEvidence` | known case `robustConstant_eq_remainingEvidence` (`𝒦_a D_a = ℰ_1`); `remainingEvidence_mem_Icc` (it is in `[0, u]`) |
+| `logExponentAt`, `logExponent` | limit case `logExponentAt_zero` (`Γ_0 = 0`); `logExponentAt_le` (`Γ_u ≤ u`), `logExponent_mem_Icc` (`Γ^log ∈ [0, 1]`) |
 
 `Incognita.P021.main_hypotheses` shows that the hypotheses of the three parts of thm:main hold together. Each
 frozen statement has its witness `Incognita.P021.<name>_satisfiable`.
@@ -227,11 +242,39 @@ frozen statement has its witness `Incognita.P021.<name>_satisfiable`.
     together; the paper takes the same stacks and source data, and does not say how the two randomisations are
     coupled. The statement is for every joint law with the right laws of (source data, history) for each
     learner, which contains all these couplings.
+17. **The ratio `r` and the second best mean.** `r` is an infimum in `[0, ∞]`, so `KL(P, ν_1) = ∞` needs no convention;
+    the denominators are in `(0, ∞)`. The exponents read `r` in `ℝ`, where nothing is lost (`lowStartRatio_ne_top`).
+    The paper's arm `1` is `k`, and `μ_(2)` is a number `m` with
+    `IsGreatest ((fun j ↦ (ν j)[id]) '' {k}ᶜ) m`, which has one solution. Rejected: a definition by `sSup`, for one line.
+18. **Learners that leave the arm quickly.** The hypothesis of thm:exponent (i) and eq:has are predicates
+    (`HasLargeSourceBound`, `HasLogSourceBound`), since thm:exponent (i), (ii), cor:sharp (ii) and thm:logsize (iii), (iv)
+    use them. An instance "obtained by replacing `ν_1` by `P`" is a family `ν̃` equal to `ν` outside `k`, and `P = ν̃_k`.
+    The sizes are those of the strategy `ρ`, and the constant of eq:has is `robustConstant` at the modified instance,
+    whose best mean is `m`. The exponents are real lower limits of a sequence in `[0, 1]`
+    (`log_sourceRegret_div_mem_Icc`), which are the paper's.
+19. **cor:sharp (ii).** The instance is chosen before the sizes and the learner, as the paper's proof does. Continuity of the
+    profile at `x` is continuity within the box, where the profile is defined.
+20. **Robust-Transfer-T.** A property of a sequence of learners, for the reason of decision 8. Its index is `robustIndex` with
+    a level in place of `log t`. Its first claim in thm:logsize, "all the conclusions of thm:main (ii) and (iii), and of its
+    last sentence", is stated in the setting of thm:main, where these conclusions live: every source strategy, every instance
+    of `Θ`, every suboptimal arm that satisfies ass:regular. The narrow reading (only the instances and the sizes of
+    thm:logsize) is a special case. The paper's proof of the claim is that of thm:main with one change, in this generality.
+21. **`Γ_u` over finite divergences.** The supremum is real, over the `P'` with `KL(P'_i, ν'_{1,i}) < ∞` for every `i`. In the
+    paper the other ones have the value `-∞`, as `c_i > 0`. With `toReal` and no restriction they would count as `0`, which
+    would be wrong. The set contains `P' = ν'_1`, and its values are at most `u`.
+22. **lem:sanov.** The functional `F` is on `Fin M → ProbabilityMeasure ℝ`, with Mathlib's topology of weak convergence, and
+    its hypotheses are on the families of laws on `[0, 1]`. The upper limit of `(1/log T) log E[…]` can be `-∞`, which a real
+    `limsup` does not see (AGENTS.md §6.5). So the claim is: for every real `A` with `A⁺ < I`, where `I ∈ [0, ∞]` is the
+    infimum, `E[e^{-F(Q̂_T) log T}] ≤ T^{-A}` for all large `T`. It is the paper's: for `A ≥ 0` the two are the same inequality
+    for each `A < I`, and when `I = 0` the paper's bound is `0`, clear since `F ≥ 0`. The empirical laws are those of the first
+    terms of i.i.d. sequences; only their law at each `T` matters.
 
 ## Plan of the next pull requests
 
-1. **Exact exponents** (thm:exponent, lem:low, cor:sharp, def:robust-T, thm:logsize, lem:sanov, cor:logsize,
-   def:collected, thm:bandit-source, lem:lucky).
+1. **Exact exponents, second part** (cor:logsize, def:collected, lem:lucky, thm:bandit-source). Planned forms: collected
+   source data are the counts of a prior strategy run for `n_T ≥ T^γ` rounds (`PriorStrategy` exists); lem:lucky is
+   "for every `ε > 0` and all large `T`, the probability is at least `T^{-ε}`", without logarithm; thm:bandit-source is for
+   the two learners; cor:logsize uses `lowStartRatio` and `klBer`.
 2. **The worst case**, then **scenarios and compact classes**, then **insurance
    of a decision** (def:decision, thm:general-insurance, def:contextual, def:test, thm:testing, cor:test-programme, thm:simulator, thm:value, cor:known-value, thm:context-insurance, def:episodic, def:compare, lem:forecast, lem:squarecb, cor:insured-classes, thm:episodic, def:switch, prop:two-safe, def:audit, prop:experts, thm:smooth-insurance, def:inspect, prop:cells, def:covariates, thm:covariates, def:estimate, def:challenge, thm:insurance, def:worst-structure, thm:structure-worst, lem:raise, thm:uniform, cor:structure-uniform, def:verify, lem:already, thm:contextual-lower). Their definitions are not modelled yet.
 
@@ -335,6 +378,61 @@ first `n` of them.
   histories of `π` and of Robust-Transfer, with the right laws of the pairs (source data, history), and every `ε > 0`,
   the probability that Robust-Transfer pulls `a` more than `N^π_a(T) + ε log T` times tends to `0`. *Differences*: for
   every coupling, not only the same stacks (decision 16).
+
+In the next ones, `k` is an arm whose mean is larger than that of every other arm, `m` is the largest mean of the other
+arms, `ν_k([0, m)) > 0`, `β` is a profile, and `r` is the infimum of `KL(P, ν_k)/𝒦(P, m)` over the laws `P` on `[0, 1]` of
+mean `< m`. The exponent of a learner is the sequence `log(max(1, R_T))/log T` at `(ν, ν')`.
+
+- **exponent_lower** (thm:exponent (i)). Let `b = β_k(z)` with `z_i = (m - μ'_{k,i})_+`, let `β_k` have no jump at `z_i` in the
+  coordinate `i`, for each `i`, and let the sizes be measurable with `N'_{k,i}(T) ≥ g(T) log T` almost surely, where
+  `g(T) → ∞`. Suppose that, for each family `ν̃` of laws on `[0, 1]` equal to `ν` outside `k`, with `m(ν̃_k) < m` and
+  `KL(ν̃_k, ν_k) < ∞`, and each `ε > 0`, the probability under `(ν̃, ν')` of
+  `N_k(T) ≤ ((1 - b)/𝒦(ν̃_k, m) + ε) log T` tends to `1`. Then the lower limit of the exponent is at least
+  `(1 - (1 - b) r)_+`. *Differences*: none but the conventions.
+- **exponent_exact** (thm:exponent (ii)). Same instance, profile and sizes. Let `j ≠ k` have the mean `m` and `β_j(δ_j) < 1`. Each
+  Robust-Transfer for `β` has the property supposed in `exponent_lower`, and its exponent tends to `(1 - (1 - b) r)_+`.
+  *Differences*: none.
+- **low_start** (lem:low). Let `P_1` be a law on `[0, 1]`, `0 < x < m(P_1)`, `P_1([0, x)) > 0`, `ρ > 0` and `0 < θ < 1`, with
+  `ρ 𝒦(P, x) ≤ (1 - θ) KL(P, P_1)` for every law `P` on `[0, 1]` of mean `< x`. For independent variables of law `P_1`, the
+  expectation of `exp(ρ sup_{n ≥ 1} n 𝒦(P̂_n, x))` is finite. *Differences*: none.
+- **bernoulli_ratio** (cor:sharp (i)). For `0 < m < p < 1`, the infimum of `KL(P, Ber(p))/𝒦(P, m)` over the laws `P` on
+  `[0, 1]` of mean `< m` is `log(1 - p)/log(1 - m)`. *Differences*: none.
+- **profile_sharp** (cor:sharp (ii)). Let there be two arms `k`, `j` and one source, let `0 < x < 1` and let `β_k` be continuous
+  at `x` within `[0, 1]`. For every `η > 0` there is an instance of `Θ` with `μ_j < μ_k` and `δ_k = x` such that, for measurable
+  sizes with `N'_k(T) ≥ (log T)²` almost surely, each learner with the property supposed in `exponent_lower` (at `m = μ_j`) has a
+  regret exponent at least `β_k(x) - η`. *Differences*: none.
+
+In the next four, `j ≠ k` has the mean `m` and `β_j(δ_j) < 1`, `c_i > 0`, the size maps are size rules, and
+`N'_{k,i}(T) = ⌊c_i log T⌋`. For laws `P'_i` on `[0, 1]`, `ℰ_u(P')` is the supremum over `s ∈ [0, m]^M` of
+`u(1 - β_k(m - s)) - ∑_i c_i 𝒦(P'_i, s_i)`, and `Γ_u` is the supremum of `u - r ℰ_u(P') - ∑_i c_i KL(P'_i, ν'_{k,i})` over the
+`P'` at finite divergences.
+
+- **log_sources_exponent** (thm:logsize (i)). The exponent of each Robust-Transfer for `β` tends to the supremum of `Γ_u` over
+  `u ∈ [0, 1]`. *Differences*: none.
+- **horizon_exponent** (thm:logsize (ii)). Let the learner for the horizon `T` pull each arm once, then an arm of largest index,
+  where the index is that of Robust-Transfer with `log T` in place of `log t`. Its exponent tends to `max(0, Γ_1)`.
+  *Differences*: none.
+- **log_sources_lower** (thm:logsize (iii)). Suppose that, for each instance `(ν̃, ν̃')` of laws on `[0, 1]` equal to `(ν, ν')`
+  outside `k`, with `m(ν̃_k) < m`, `KL(ν̃_k, ν_k) < ∞` and `KL(ν̃'_{k,i}, ν'_{k,i}) < ∞`, and each `ε > 0`, the probability of
+  `N_k(T) ≤ (D̃(c) + ε) log T` tends to `1`, where `D̃` is the constant of `k` at `(ν̃, ν̃')`. Then the lower limit of the exponent
+  is at least `max(0, Γ_1)`. *Differences*: none.
+- **log_sources_lower_anytime** (thm:logsize (iv)). Let the learner be the same for all the horizons. Suppose that it has the
+  property above for every `c̄` with positive coordinates and all size rules with deterministic sizes `n_{T,i}` for `k` such that
+  `n_{T,i}/log T → c̄_i`. Then the lower limit of its exponent is at least the supremum of `Γ_u` over `u ∈ [0, 1]`.
+  *Differences*: none.
+
+The last two are in their own settings.
+
+- **horizon_conclusions** (thm:logsize (ii), first claim). For a profile `β`, measurable sizes and the learner of
+  `horizon_exponent`: the conclusions of `transfer_robust`; at each `(ν, ν')`, for an arm `j` of mean `μ⋆` with `β_j(δ_j) < 1` and a
+  suboptimal arm `a` with the alternative on the sizes and the jumps, those of `upper_bound`, and of `upper_bound_mean` if
+  `β_j(δ_j) = 0`; and, if the size maps are size rules, those of `exact_pulls`. *Differences*: for all the instances and sizes of
+  thm:main, not only those of thm:logsize (decision 20).
+- **empirical_functional** (lem:sanov). Let `c_i > 0`, `Q_i` laws on `[0, 1]`, `X_{i,l}` independent of law `Q_i`, and, for large
+  `T`, `Q̂_{T,i}` the empirical law of the first `⌊c_i log T⌋` of the `X_{i,l}`. Let `F` be real, nonnegative and lower
+  semicontinuous on the families of `M` laws on `[0, 1]`, for weak convergence. If the real `A` has
+  `A⁺ < inf_P {F(P) + ∑_i c_i KL(P_i, Q_i)}`, then `E[exp(-F(Q̂_T) log T)] ≤ T^{-A}` for all large `T`. *Differences*: no
+  logarithm and no upper limit (decision 22).
 
 ## Open problems
 

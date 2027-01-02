@@ -32,13 +32,16 @@ evidence of the target data.
 * `robustLevelIndex f n P n' P' ℓ`: the index for given sizes, laws and level.
 * `robustIndex β t x a`: the index `U_a(t)` read on the source data and the history.
 * `IsRobustTransfer β π`: `π` is Robust-Transfer for the profile `β`.
+* `robustIndexAt β ℓ x a`, `IsRobustTransferT β π`: the index at a level `ℓ` in place of `log t`,
+  and the learner Robust-Transfer-T of [INC-P021, def:robust-T], which uses the level `log T`.
 
 ## Main statements
 
 * `cheapestExplanation_zero`, `robustLevelIndex_zero` (known case: without source samples, the index
   is that of KL-UCB at the level `(1 - β_a(0)) log t`).
 * `robustLevelIndex_mem_Icc`, `measurable_robustIndex`.
-* `exists_isRobustTransfer` (witness): the learner exists for every profile.
+* `exists_isRobustTransfer`, `exists_isRobustTransferT` (witnesses): the learners exist for every
+  profile.
 * `IsRobustTransfer.policy_eq_zero` (exclusion): no arm is pulled twice in the first `K` rounds.
 -/
 
@@ -310,11 +313,29 @@ noncomputable def robustIndex (β : α → (σ → ℝ) → ℝ) (t : ℕ)
       (x.1.2 (a, i)) ())
     (Real.log t)
 
+open Classical in
+/-- The index of Robust-Transfer **at the level `ℓ`**: `robustIndex` with `ℓ` in place of `log t`,
+in the price of the drift and in the constraint. Robust-Transfer-T [INC-P021, def:robust-T] uses
+`ℓ = log T` at every round. -/
+noncomputable def robustIndexAt (β : α → (σ → ℝ) → ℝ) (ℓ : ℝ) {t : ℕ}
+    (x : Source (α × σ) × (Fin t → α × ℝ)) (a : α) : ℝ :=
+  robustLevelIndex (β a) (onlineCount a x.2)
+    (LMLExplore.empiricalLaw Finset.univ (fun i ↦ (x.2 i).1) (fun i ↦ (x.2 i).2) a)
+    (fun i ↦ sourceCount (a, i) x.1)
+    (fun i ↦ LMLExplore.empiricalLaw (Finset.range (sourceCount (a, i) x.1)) (fun _ ↦ ())
+      (x.1.2 (a, i)) ())
+    ℓ
+
+/-- Known case: at the level `log t`, it is the index `U_a(t)` of Robust-Transfer. -/
+lemma robustIndexAt_log (β : α → (σ → ℝ) → ℝ) (t : ℕ) (x : Source (α × σ) × (Fin t → α × ℝ))
+    (a : α) : robustIndexAt β (Real.log t) x a = robustIndex β t x a := rfl
+
 variable [MeasurableSpace α] {β : α → (σ → ℝ) → ℝ}
 
-/-- The index `U_a(t)` is a measurable function of the source data and of the history. -/
-lemma measurable_robustIndex [MeasurableSingletonClass α] (hβ : IsRobustnessProfile β) (t : ℕ)
-    (a : α) : Measurable fun x : Source (α × σ) × (Fin t → α × ℝ) ↦ robustIndex β t x a := by
+/-- The index at a level `ℓ ≥ 0` is a measurable function of the source data and of the history. -/
+lemma measurable_robustIndexAt [MeasurableSingletonClass α] (hβ : IsRobustnessProfile β) {ℓ : ℝ}
+    (hℓ : 0 ≤ ℓ) (t : ℕ) (a : α) :
+    Measurable fun x : Source (α × σ) × (Fin t → α × ℝ) ↦ robustIndexAt β ℓ x a := by
   classical
   -- a measure as a probability law, with a default value
   let G : Measure ℝ → ProbabilityMeasure ℝ := fun m ↦
@@ -344,9 +365,9 @@ lemma measurable_robustIndex [MeasurableSingletonClass α] (hβ : IsRobustnessPr
     exact h.comp (f := fun x : Source (α × σ) × (Fin t → α × ℝ) ↦
       (x.1.1 (a, i), x.1.2 (a, i))) (by fun_prop)
   have h3 : Measurable fun q : (ℕ × (σ → ℕ)) × ProbabilityMeasure ℝ × (σ → ProbabilityMeasure ℝ) ↦
-      robustLevelIndex (β a) q.1.1 q.2.1 q.1.2 (fun i ↦ q.2.2 i) (Real.log t) :=
+      robustLevelIndex (β a) q.1.1 q.2.1 q.1.2 (fun i ↦ q.2.2 i) ℓ :=
     measurable_from_prod_countable_right fun m ↦
-      measurable_robustLevelIndex (hβ.monotoneOn a) (Real.log_natCast_nonneg t) m.1 m.2
+      measurable_robustLevelIndex (hβ.monotoneOn a) hℓ m.1 m.2
   have hN : Measurable fun x : Source (α × σ) × (Fin t → α × ℝ) ↦
       (onlineCount a x.2, fun i ↦ sourceCount (a, i) x.1) :=
     ((measurable_onlineCount a).comp measurable_snd).prodMk
@@ -369,7 +390,12 @@ lemma measurable_robustIndex [MeasurableSingletonClass α] (hβ : IsRobustnessPr
   have k2 := fun i μ ↦ key (m := sourceCount (a, i) x.1) (R := LMLExplore.empiricalLaw
     (Finset.range (sourceCount (a, i) x.1)) (fun _ ↦ ()) (x.1.2 (a, i)) ()) μ fun h ↦
       LMLExplore.isProbabilityMeasure_empiricalLaw_of_card_ne_zero (by simpa using h)
-  simp only [robustIndex, robustLevelIndex, cheapestExplanation, Function.comp_apply, k1, k2]
+  simp only [robustIndexAt, robustLevelIndex, cheapestExplanation, Function.comp_apply, k1, k2]
+
+/-- The index `U_a(t)` is a measurable function of the source data and of the history. -/
+lemma measurable_robustIndex [MeasurableSingletonClass α] (hβ : IsRobustnessProfile β) (t : ℕ)
+    (a : α) : Measurable fun x : Source (α × σ) × (Fin t → α × ℝ) ↦ robustIndex β t x a :=
+  measurable_robustIndexAt hβ (Real.log_natCast_nonneg t) t a
 
 /-- **Robust-Transfer** [INC-P021, def:robust]: the learner `π` pulls each arm once (at a round
 `n < K`, an arm not pulled yet), then, at each round `n ≥ K`, an arm of largest index `U_a(n)`. The
@@ -389,23 +415,36 @@ lemma IsRobustTransfer.policy_eq_zero [Fintype α] [MeasurableSingletonClass α]
   have h1 := (prob_compl_eq_zero_iff (Set.toFinite _).measurableSet).2 ((h n x).1 hn)
   exact measure_mono_null (Set.singleton_subset_iff.2 ha) h1
 
+/-- **Robust-Transfer-T** [INC-P021, def:robust-T]: for each horizon `T`, the learner `π T` is
+Robust-Transfer with `log t` replaced by `log T` in the index. It knows the horizon, so it is a
+sequence. -/
+def IsRobustTransferT [Fintype α] (β : α → (σ → ℝ) → ℝ)
+    (π : ℕ → PriorDataAlgorithm (Source (α × σ)) α) : Prop :=
+  ∀ (T n : ℕ) (x : Source (α × σ) × (Fin n → α × ℝ)),
+    (n < Fintype.card α → (π T).policy n x {a | onlineCount a x.2 = 0} = 1) ∧
+    (Fintype.card α ≤ n → (π T).policy n x
+      {a | ∀ b, robustIndexAt β (Real.log T) x b ≤ robustIndexAt β (Real.log T) x a} = 1)
+
 open Classical in
-/-- Witness: for every profile, Robust-Transfer exists. Here the first pulls and the ties are
-uniform. -/
-lemma exists_isRobustTransfer [Fintype α] [Nonempty α] [MeasurableSingletonClass α]
-    (hβ : IsRobustnessProfile β) :
-    ∃ π : PriorDataAlgorithm (Source (α × σ)) α, IsRobustTransfer β π := by
+/-- For measurable indices `V`, there is a learner that pulls each arm once, then an arm of largest
+index. Here the first pulls and the ties are uniform. -/
+lemma exists_policy_of_index [Fintype α] [Nonempty α] [MeasurableSingletonClass α]
+    {𝒵 : Type*} [MeasurableSpace 𝒵] {V : (n : ℕ) → 𝒵 × (Fin n → α × ℝ) → α → ℝ}
+    (hV : ∀ n a, Measurable fun x ↦ V n x a) :
+    ∃ π : PriorDataAlgorithm 𝒵 α, ∀ (n : ℕ) (x : 𝒵 × (Fin n → α × ℝ)),
+      (n < Fintype.card α → π.policy n x {a | onlineCount a x.2 = 0} = 1) ∧
+      (Fintype.card α ≤ n → π.policy n x {a | ∀ b, V n x b ≤ V n x a} = 1) := by
   -- the arms not pulled yet, then the indices, as the values to maximise
-  let W : (n : ℕ) → Source (α × σ) × (Fin n → α × ℝ) → α → EReal := fun n x a ↦
+  let W : (n : ℕ) → 𝒵 × (Fin n → α × ℝ) → α → EReal := fun n x a ↦
     if n < Fintype.card α then if onlineCount a x.2 = 0 then 1 else 0
-    else ((robustIndex β n x a : ℝ) : EReal)
+    else ((V n x a : ℝ) : EReal)
   have hW : ∀ n, Measurable (W n) := fun n ↦ measurable_pi_iff.2 fun a ↦ by
     by_cases hn : n < Fintype.card α
     · simp only [W, ite_eq_left hn]
       exact Measurable.ite (((measurable_onlineCount a).comp measurable_snd)
         (measurableSet_singleton 0)) measurable_const measurable_const
     · simp only [W, ite_eq_right hn]
-      exact (measurable_robustIndex hβ n a).coe_real_ereal
+      exact (hV n a).coe_real_ereal
   have hone : ∀ n x {S : Set α}, {k | ∀ j, W n x j ≤ W n x k} ⊆ S →
       indexPolicyMeasure (Fintype.card α) (W n x) S = 1 := fun n x S hS ↦ by
     rw [indexPolicyMeasure, dite_eq_right (lt_irrefl _)]
@@ -431,5 +470,20 @@ lemma exists_isRobustTransfer [Fintype α] [Nonempty α] [MeasurableSingletonCla
     exact absurd this (by norm_num)
   · intro b
     simpa only [W, ite_eq_right hn.not_gt, EReal.coe_le_coe_iff] using hk b
+
+/-- Witness: for every profile, Robust-Transfer exists. -/
+lemma exists_isRobustTransfer [Fintype α] [Nonempty α] [MeasurableSingletonClass α]
+    (hβ : IsRobustnessProfile β) :
+    ∃ π : PriorDataAlgorithm (Source (α × σ)) α, IsRobustTransfer β π :=
+  exists_policy_of_index (V := fun n x a ↦ robustIndex β n x a) fun n a ↦
+    measurable_robustIndex hβ n a
+
+/-- Witness: for every profile, Robust-Transfer-T exists. -/
+lemma exists_isRobustTransferT [Fintype α] [Nonempty α] [MeasurableSingletonClass α]
+    (hβ : IsRobustnessProfile β) :
+    ∃ π : ℕ → PriorDataAlgorithm (Source (α × σ)) α, IsRobustTransferT β π :=
+  Classical.skolem.1 fun T : ℕ ↦ exists_policy_of_index
+    (V := fun _ x a ↦ robustIndexAt β (Real.log T) x a) fun n a ↦
+      measurable_robustIndexAt hβ (Real.log_natCast_nonneg T) n a
 
 end Incognita.TransferBandits

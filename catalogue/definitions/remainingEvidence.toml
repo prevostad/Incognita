@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.remainingEvidence"
+module = "Incognita.TransferBandits.RobustExponent"
+roadmap = "TransferBandits"
+paper = "P021-price-of-unknown-drift"
+label = "thm:logsize"
+meaning = "E_u(P'): the supremum over s in [0, m]^M of u (1 - beta_k(m - s)) - sum_i c_i K_inf(P'_i, s_i), the evidence (in units of log T) that Robust-Transfer still wants against the arm k at the round T^u when the sources of k look like P'."
+conventions = "A real number, in [0, u] (remainingEvidence_mem_Icc). beta_k is the argument f. K_inf is dInf unitLaws, read in the reals."
+source = "[INC-P021, eq:Eu]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.robustConstant_eq_remainingEvidence", "Incognita.TransferBandits.remainingEvidence_mem_Icc"]
+exclusion = []
+non_vacuity = ["Incognita.P021.log_sources_exponent_satisfiable", "Incognita.P021.horizon_exponent_satisfiable", "Incognita.P021.log_sources_lower_satisfiable", "Incognita.P021.log_sources_lower_anytime_satisfiable"]

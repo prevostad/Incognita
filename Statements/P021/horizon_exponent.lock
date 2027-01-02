@@ -1,0 +1,43 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P021.horizon_exponent
+sha256 3b3d4ff2eb0d8a46a909ea1ebefe434c11d17c6433b1a9256800dd5612734115
+constant def Incognita.BatchedBandits.unitLaws
+constant def Incognita.TransferBandits.IsRobustTransferT
+constant inductive Incognita.TransferBandits.IsRobustnessProfile
+constant inductive Incognita.TransferBandits.IsSizeRule
+constant def Incognita.TransferBandits.IsSourceStrategy
+constant inductive Incognita.TransferBandits.PriorDataAlgorithm
+constant def Incognita.TransferBandits.Source
+constant def Incognita.TransferBandits.SourceSpace
+constant def Incognita.TransferBandits.bestMean
+constant def Incognita.TransferBandits.boxRestrict
+constant def Incognita.TransferBandits.boxSigma
+constant def Incognita.TransferBandits.cheapestExplanation
+constant def Incognita.TransferBandits.logExponentAt
+constant def Incognita.TransferBandits.lowStartRatio
+constant def Incognita.TransferBandits.meanDrift
+constant def Incognita.TransferBandits.onlineCount
+constant def Incognita.TransferBandits.onlineRegret
+constant def Incognita.TransferBandits.priorGame
+constant def Incognita.TransferBandits.remainingEvidence
+constant def Incognita.TransferBandits.robustIndexAt
+constant def Incognita.TransferBandits.robustLevelIndex
+constant def Incognita.TransferBandits.sourceCount
+constant def Incognita.TransferBandits.sourceData
+constant def Incognita.TransferBandits.sourceGame
+constant def Incognita.TransferBandits.sourceLaw
+constant def Incognita.TransferBandits.sourceMeasure
+constant def Incognita.TransferBandits.sourceRegret
+constant def Incognita.TransferBandits.unitBandits
+constant def Incognita.TransferBandits.unitSourceInstances
+constant theorem Incognita.Statements.P021.horizon_exponent
+constant constructor Incognita.TransferBandits.IsRobustnessProfile.mk
+constant constructor Incognita.TransferBandits.IsSizeRule.mk
+constant constructor Incognita.TransferBandits.PriorDataAlgorithm.mk
+constant def Incognita.TransferBandits.PriorDataAlgorithm.onlineKernel
+constant def Incognita.TransferBandits.PriorDataAlgorithm.policy
+constant def Incognita.TransferBandits.PriorDataAlgorithm.stepKernel
+constant def Incognita.TransferBandits.PriorDataAlgorithm.onlineKernel._f
+constant def Incognita.TransferBandits.PriorDataAlgorithm.onlineKernel.match_1
+constant theorem Incognita.TransferBandits.PriorDataAlgorithm.stepKernel._proof_1

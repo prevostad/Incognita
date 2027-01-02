@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.HasLargeSourceBound"
+module = "Incognita.TransferBandits.RobustExponent"
+roadmap = "TransferBandits"
+paper = "P021-price-of-unknown-drift"
+label = "thm:exponent"
+meaning = "The hypothesis of thm:exponent (i) on a learner: when the law of the arm k is replaced by a law P on [0, 1] of mean below m with KL(P, nu_k) finite, k is pulled at most ((1 - b)/K_inf(P, m) + eps) log T times with probability tending to 1, for every eps > 0."
+conventions = "m is the second best mean and b the value of the profile, both given. The modified instance is a kernel nut equal to nu outside k. The source laws do not change. The learner may depend on the horizon."
+source = "[INC-P021, thm:exponent (i)]"
+
+[checks]
+witness = ["Incognita.P021.constLearner_hasLargeSourceBound"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P021.exponent_lower_satisfiable", "Incognita.P021.profile_sharp_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.logExponentAt"
+module = "Incognita.TransferBandits.RobustExponent"
+roadmap = "TransferBandits"
+paper = "P021-price-of-unknown-drift"
+label = "thm:logsize"
+meaning = "Gamma_u: the supremum over the families P' of laws on [0, 1] of u - r E_u(P') - sum_i c_i KL(P'_i, Q_i), where Q_i are the source laws of the best arm."
+conventions = "A real supremum over the P' at a finite divergence of Q: the other ones have the value minus infinity in the paper. At most u (logExponentAt_le). The ratio r is a real argument."
+source = "[INC-P021, eq:Gammau]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.logExponentAt_zero", "Incognita.TransferBandits.logExponentAt_le"]
+exclusion = []
+non_vacuity = ["Incognita.P021.log_sources_exponent_satisfiable", "Incognita.P021.horizon_exponent_satisfiable", "Incognita.P021.log_sources_lower_satisfiable", "Incognita.P021.log_sources_lower_anytime_satisfiable"]

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.IsRobustTransferT"
+module = "Incognita.TransferBandits.RobustTransfer"
+roadmap = "TransferBandits"
+paper = "P021-price-of-unknown-drift"
+label = "def:robust-T"
+meaning = "A sequence of learners is Robust-Transfer-T for the profile beta: for each horizon T, the learner pulls each arm once, then at each round an arm of largest index at the level log T."
+conventions = "A property of the sequence, since the ties are broken arbitrarily. Rounds from 0, as in IsRobustTransfer."
+source = "[INC-P021, def:robust-T]"
+
+[checks]
+witness = ["Incognita.TransferBandits.exists_isRobustTransferT"]
+known_cases = []
+exclusion = []
+non_vacuity = ["Incognita.P021.horizon_conclusions_satisfiable", "Incognita.P021.horizon_exponent_satisfiable"]
