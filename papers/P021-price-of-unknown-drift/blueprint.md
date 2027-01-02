@@ -9,6 +9,8 @@ robust learners, the constant, the assumption on the sizes and the learner Robus
 checks. The second one freezes thm:main, cor:levels, lem:constant and cor:count. The next ones are in "Plan of
 the next pull requests" below.
 
+Proofs of lem:constant: `Incognita/P021/Constant.lean`. Proofs of cor:levels and cor:count: `Incognita/P021/ConstantFormulas.lean`.
+
 The names of definitions without a namespace are in `Incognita.TransferBandits`. The frozen statements are in
 `Incognita.Statements.P021`, one file each, with their witnesses in `Incognita/P021/Witnesses.lean`.
 
@@ -48,6 +50,7 @@ The names of definitions without a namespace are in `Incognita.TransferBandits`.
 | lem:constant | frozen | Incognita.Statements.P021.constant_truncated | (b); proof: Incognita.P021.constant_truncated |
 | lem:constant | frozen | Incognita.Statements.P021.constant_large_sources | (c); proof: Incognita.P021.constant_large_sources |
 | lem:constant | frozen | Incognita.Statements.P021.constant_perturbed | (d); proof: Incognita.P021.constant_perturbed |
+| eq:move | step of the proof of lem:constant | `Incognita.P021.exists_profile_free_le`; the profile alone: `Incognita.P021.profile_raise_le` | `B₀ = 8/h²` instead of `1/(2h²)`; the proof of lem:finite (Step 3) uses the same argument |
 | cor:count | frozen | Incognita.Statements.P021.corrupted_sources | `trim_q` is `Incognita.TransferBandits.trimmedSum`, decision 9; proof: Incognita.P021.corrupted_sources |
 | cor:count | frozen | Incognita.Statements.P021.corrupted_sources_trim | the case eq:trim; proof: Incognita.P021.corrupted_sources_trim |
 | prop:paid | proposition | not yet | planned: lemmas of Appendices B to F |
