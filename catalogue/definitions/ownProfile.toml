@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.ownProfile"
+module = "Incognita.TransferBandits.RobustRuns"
+roadmap = "TransferBandits"
+paper = "P021-price-of-unknown-drift"
+label = "eq:own"
+meaning = "The own profile of a learner: at (k, z), its largest regret exponent over the instances with the single best arm k and a drift of k at most z."
+conventions = "A real supremum. The exponents are in [0, 1], so the set is bounded; if it is empty, the value is 0. The source strategy is a parameter."
+source = "[INC-P021, eq:own]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.isRobustnessProfile_ownProfile", "Incognita.TransferBandits.isRobustUnder_ownProfile", "Incognita.TransferBandits.ownProfile_le"]
+exclusion = []
+non_vacuity = ["Incognita.P021.complete_class_satisfiable", "Incognita.P021.complete_class_pulls_satisfiable"]

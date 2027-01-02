@@ -1,0 +1,8 @@
+# Lock of a frozen statement, written by `lake exe audit --new-locks`. Never edit or delete it.
+format 1
+statement Incognita.Statements.P021.false_mean_evidence
+sha256 6e1f3c4737eea4fdb71078f2ae57d55de906f6661a9d75b2d0edb7f33889697f
+constant def Incognita.BatchedBandits.unitLaws
+constant def Incognita.TransferBandits.lastUnderestimate
+constant theorem Incognita.Statements.P021.false_mean_evidence
+constant theorem Incognita.TransferBandits.lastUnderestimate._proof_1

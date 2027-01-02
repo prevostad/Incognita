@@ -6,8 +6,9 @@ The paper has 58 results to freeze (the cited results excepted) and 30 definitio
 included. They do not fit in one statements pull request (AGENTS.md §6.1). The first one added the definitions
 of the core (Sections 3 to 5): the instances, the drift, the regret exponent, the profiles, the class of
 robust learners, the constant, the assumption on the sizes and the learner Robust-Transfer, with their
-checks. The second one freezes thm:main, cor:levels, lem:constant and cor:count. The next ones are in "Plan of
-the next pull requests" below.
+checks. The second one froze thm:main, cor:levels, lem:constant and cor:count. The third one freezes the other
+results of Appendices B to F, from prop:paid to cor:complete. The next ones are in "Plan of the next pull
+requests" below.
 
 Proofs of lem:constant: `Incognita/P021/Constant.lean`. Proofs of cor:levels and cor:count: `Incognita/P021/ConstantFormulas.lean`.
 
@@ -53,16 +54,18 @@ The names of definitions without a namespace are in `Incognita.TransferBandits`.
 | eq:move | step of the proof of lem:constant | `Incognita.P021.exists_profile_free_le`; the profile alone: `Incognita.P021.profile_raise_le` | `B₀ = 8/h²` instead of `1/(2h²)`; the proof of lem:finite (Step 3) uses the same argument |
 | cor:count | frozen | Incognita.Statements.P021.corrupted_sources | `trim_q` is `Incognita.TransferBandits.trimmedSum`, decision 9; proof: Incognita.P021.corrupted_sources |
 | cor:count | frozen | Incognita.Statements.P021.corrupted_sources_trim | the case eq:trim; proof: Incognita.P021.corrupted_sources_trim |
-| prop:paid | proposition | not yet | planned: lemmas of Appendices B to F |
-| cor:perfect | corollary | not yet | planned: lemmas of Appendices B to F |
-| prop:exchange | proposition | not yet | planned: lemmas of Appendices B to F |
-| lem:finite | lemma | not yet | planned: lemmas of Appendices B to F |
-| lem:uniform | lemma | not yet | planned: lemmas of Appendices B to F |
-| lem:moment | lemma | not yet | planned: lemmas of Appendices B to F |
-| lem:typical | lemma | not yet | planned: lemmas of Appendices B to F |
-| lem:best | lemma | not yet | planned: lemmas of Appendices B to F |
-| lem:sub | lemma | not yet | planned: lemmas of Appendices B to F |
-| cor:complete | corollary | not yet | planned: lemmas of Appendices B to F |
+| prop:paid | frozen | Incognita.Statements.P021.saving_paid | decision 12; proof: Incognita.P021.saving_paid |
+| cor:perfect | frozen | Incognita.Statements.P021.full_adaptation | decision 12; proof: Incognita.P021.full_adaptation |
+| prop:exchange | frozen | Incognita.Statements.P021.one_alternative | proof: Incognita.P021.one_alternative |
+| lem:finite | frozen | Incognita.Statements.P021.finite_alternatives | decision 13; proof: Incognita.P021.finite_alternatives |
+| lem:uniform | frozen | Incognita.Statements.P021.true_mean_evidence | decision 14; proof: Incognita.P021.true_mean_evidence |
+| lem:moment | frozen | Incognita.Statements.P021.divergence_moment | decision 14; proof: Incognita.P021.divergence_moment |
+| lem:typical | frozen | Incognita.Statements.P021.false_mean_evidence | `τ` is `Incognita.TransferBandits.lastUnderestimate`, decision 14; proof: Incognita.P021.false_mean_evidence |
+| lem:best | frozen | Incognita.Statements.P021.best_arm_index | decisions 14, 15; proof: Incognita.P021.best_arm_index |
+| lem:sub | frozen | Incognita.Statements.P021.suboptimal_arm_pulls | decision 15; proof: Incognita.P021.suboptimal_arm_pulls |
+| eq:own | definition | `Incognita.TransferBandits.ownProfile` (`β^π`) | decision 16; `Incognita/TransferBandits/RobustRuns.lean` |
+| cor:complete | frozen | Incognita.Statements.P021.complete_class | (i); proof: Incognita.P021.complete_class |
+| cor:complete | frozen | Incognita.Statements.P021.complete_class_pulls | (ii), decision 16; proof: Incognita.P021.complete_class_pulls |
 | thm:exponent | theorem | not yet | planned: exact exponents |
 | lem:low | lemma | not yet | planned: exact exponents |
 | cor:sharp | corollary | not yet | planned: exact exponents |
@@ -132,6 +135,9 @@ The names of definitions without a namespace are in `Incognita.TransferBandits`.
 | `IsRobustTransfer` | witness `exists_isRobustTransfer` (it exists for every profile); exclusion `IsRobustTransfer.policy_eq_zero` (no arm is pulled twice in the first `K` rounds) |
 | `trimmedSum` | known case `trimmedSum_eq_sum` (the sum over any set of `M - q` indices that carries the smallest values); limit cases `trimmedSum_zero`, `trimmedSum_card` |
 | `perturbedRobustConstant` | `perturbedRobustConstant_mem_Icc` (it is in `[0, 1]`, eq:Phi); known case `perturbedRobustConstant_zero` (`Φ_{0,0} = 𝒦_a D_a`) |
+| `lastUnderestimate` | `dInf_le_add_of_lastUnderestimate_lt` (after `τ` samples no level of `[0, x]` is underestimated by more than `η`); limit case `lastUnderestimate_zero` (`x = 0`) |
+| `IsRobustTransferRule` | witness `exists_isRobustTransferRule` (for every profile, with measurable choice functions); known case `isRobustTransferRule_iff` (for each value of the randomisation, the learner has the property `IsRobustTransfer`) |
+| `ownProfile` | `isRobustnessProfile_ownProfile` (it is a profile), `isRobustUnder_ownProfile` (the learner is robust for it), `ownProfile_le` (it is the least such profile) |
 
 `Incognita.P021.main_hypotheses` shows that the hypotheses of the three parts of thm:main hold together. Each
 frozen statement has its witness `Incognita.P021.<name>_satisfiable`.
@@ -194,12 +200,36 @@ frozen statement has its witness `Incognita.P021.<name>_satisfiable`.
     the vector `N'_a(T)/log T`, whose values at `T ≤ 1` do not matter.
 11. **Hypotheses on the sizes.** (i) and the last sentence ask for size rules (`IsSourceStrategy ρ`); (ii) and
     (iii) only for measurable sizes, as the paper does.
+12. **prop:paid and cor:perfect.** The paper's lower limit of `log Ẽ[T - N_a(T)] / log T` has `log 0 = -∞`, while
+    `Real.log 0 = 0`. So `saving_paid` says that `T^c ≤ Ẽ[T - N_a(T)]` for all large `T`, for every `c < 1 - xκ`,
+    which is the same claim. Rejected: a lower limit of real logarithms, which would be weaker when the
+    expectation vanishes at infinitely many `T`. cor:perfect keeps the paper's limit, where the regret is
+    positive for all large `T`. Its arms are any type with two elements, and its two sentences on the drifts are claims of
+    the statement. "Any source strategy" is a sequence of measurable size maps, with no stopping property.
+13. **Alternatives.** In lem:finite an alternative is a pair of families of laws, and the two conditions of
+    prop:exchange are written in full, with the membership of `Θ`. The finite set is a `Set` with the property
+    `Finite`; a `Finset` would say the same.
+14. **One law.** The i.i.d. sequence of lem:uniform, lem:moment and lem:typical is on any probability space, as in
+    P000 and P004, and the empirical law is `n⁻¹ • ∑_{l < n} δ_{X l}`. The numbers `ρ_ε` and `C_ε` are reals `r` and
+    `C` given by equations, in lem:moment and in lem:best: two short formulas do not need definitions. The supremum
+    of lem:moment is in `ℝ≥0∞`, with `exp ∞ = ∞`. `τ` is a function of the sequence, in `ℕ∞`, since lem:typical
+    and lem:sub both use it, the second one on each run.
+15. **Runs on the stacks.** lem:best and lem:sub speak of the stacks, so the game is on P016's stack model
+    (`priorStackMeasure`, `priorStackHist`), and Robust-Transfer is given by choice functions
+    (`IsRobustTransferRule`). The randomisation of the learner has any law on any space. In lem:best, `W` is a
+    function of the stacks of `j`, chosen before the learner, the sizes and `T`; it is real, so the inclusion
+    of events is almost sure. lem:sub holds on each run, for all stacks in `[0, 1]`, and is an inequality in
+    `ℝ≥0∞`. Rejected: lem:sub almost surely, which is weaker.
+16. **Complete class.** `β^π` is a real supremum of exponents in `[0, 1]`. In (ii) the two learners are run
+    together; the paper takes the same stacks and source data, and does not say how the two randomisations are
+    coupled. The statement is for every joint law with the right laws of (source data, history) for each
+    learner, which contains all these couplings.
 
 ## Plan of the next pull requests
 
-1. **Lemmas of Appendices B to F**: prop:paid, cor:perfect, prop:exchange, lem:finite, lem:uniform,
-   lem:moment, lem:typical, lem:best, lem:sub, cor:complete. New object: the own profile `β^π` (eq:own).
-2. **Exact exponents**, then **the worst case**, then **scenarios and compact classes**, then **insurance
+1. **Exact exponents** (thm:exponent, lem:low, cor:sharp, def:robust-T, thm:logsize, lem:sanov, cor:logsize,
+   def:collected, thm:bandit-source, lem:lucky).
+2. **The worst case**, then **scenarios and compact classes**, then **insurance
    of a decision** (def:decision, thm:general-insurance, def:contextual, def:test, thm:testing, cor:test-programme, thm:simulator, thm:value, cor:known-value, thm:context-insurance, def:episodic, def:compare, lem:forecast, lem:squarecb, cor:insured-classes, thm:episodic, def:switch, prop:two-safe, def:audit, prop:experts, thm:smooth-insurance, def:inspect, prop:cells, def:covariates, thm:covariates, def:estimate, def:challenge, thm:insurance, def:worst-structure, thm:structure-worst, lem:raise, thm:uniform, cor:structure-uniform, def:verify, lem:already, thm:contextual-lower). Their definitions are not modelled yet.
 
 ## Back-translations
@@ -250,6 +280,58 @@ on `[0, 1]` of mean `> μ`; `D(c)` is `robustConstant β ν ν' a c`, and `c_T` 
   least sum of `M - q` of the `y_i`. *Differences*: none.
 - **corrupted_sources_trim** (eq:trim). If `β_k(z)` is `0` when at most `q ≤ M` of the `z_i` exceed `L_{k,i}`, and
   `1` otherwise, then `D(c)` is `(1 - trim_q(y))_+ / 𝒦(ν_a, μ⋆)`. *Differences*: none.
+
+In the next ones, `a` is any arm in `saving_paid`, and `μ⋆ < 1` is not assumed there; the arms of `full_adaptation`
+are two; `P` is a law on `[0, 1]`, `X_0, X_1, …` are independent of law `P`, and `P̂_n` is the empirical law of the
+first `n` of them.
+
+- **saving_paid** (prop:paid). Let the size maps be measurable, and let `ν̃` be a family of laws on `[0, 1]` equal to
+  `ν` outside `a`, with `0 < κ = KL(ν_a, ν̃_a) < ∞`. Let `x ≥ 0`. If the lower limit of the probability of
+  `N_a(T) ≤ x log T` under `(ν, ν')` is positive, then for every `c < 1 - xκ` and all large `T`, `T^c` is at most
+  the expectation of `T - N_a(T)` under `(ν̃, ν')`. *Differences*: the conclusion has no logarithm (decision 12).
+- **full_adaptation** (cor:perfect). Let `h ∈ (0, 1)`, one source per arm, `ν = (Ber(1/2), Ber((1-h)/2))`,
+  `ν̃ = (Ber(1/2), Ber((1+h)/2))` and `ν'` the laws of `ν`. Under `(ν, ν')` the drifts are `0`; under `(ν̃, ν')` that
+  of the first arm is `0` and that of the second one is `h`. For measurable size maps and every sequence of learners,
+  if for every `ε > 0` the probability of `N_2(T)/log T ≥ ε` under `(ν, ν')` tends to `0`, then `log R_T / log T`
+  under `(ν̃, ν')` tends to `1`. *Differences*: none.
+- **one_alternative** (prop:exchange). Let the size maps be size rules. Let `(ν̃, ν̃')` be another instance of `Θ`, equal
+  to `(ν, ν')` outside `a`, with `m(ν̃_a) > μ⋆` and finite divergences `κ = KL(ν_a, ν̃_a)`,
+  `κ'_i = KL(ν'_{a,i}, ν̃'_{a,i})`. If the regret exponent of the learner at `(ν̃, ν̃')` is at most `b ∈ [0, 1]`, then for
+  every `γ > 0` the probability of `κ N_a(T) + ∑_i κ'_i N'_{a,i}(T) ≤ (1 - b - γ) log T` tends to `0`.
+  *Differences*: none.
+- **finite_alternatives** (lem:finite). Let `β` be a profile and `J` a set of sources at which `β_a` has no jump at
+  `(μ⋆ - μ'_{a,i})_+`. For all `ζ, B > 0` there is a finite set of instances of `Θ`, each with the properties of
+  `(ν̃, ν̃')` above, such that for every `c ≥ 0` with `c_i ≤ B` for `i ∉ J` one of them has
+  `κ⁻¹ (1 - β_a(δ̃_a) - ∑_i c_i κ'_i) ≥ D(c) - ζ`, where `δ̃_a` is its drift of `a`. *Differences*: none.
+- **true_mean_evidence** (lem:uniform). If `0 < m(P) < 1` and `u ≥ 0`, the probability that
+  `n 𝒦(P̂_n, m(P)) > u + log(n + 1)` for some `n ≥ 1` is at most `e^{-u}`. *Differences*: none.
+- **divergence_moment** (lem:moment). Let `0 < ε ≤ 1/2`, `r = ε²/log(1/ε)` and `C = 1 + ε⁻²(1 + 2/r)`. The expectation
+  of `exp((1 + r/2) sup_{n ≥ 1} n 𝒦(P̂_n, (m(P) - ε)_+))` is at most `C`. *Differences*: none.
+- **false_mean_evidence** (lem:typical). Let `0 ≤ x < 1`, `η > 0`, and let `τ` be the supremum of the `n ≥ 1` such that
+  `𝒦(P̂_n, s) + η < 𝒦(P, s)` for some `s ∈ [0, x]`. There are `C, g > 0` such that the probability of `τ ≥ n` is at
+  most `C e^{-gn}` for every `n ≥ 1`, and the expectation of `τ` is finite. *Differences*: none.
+- **best_arm_index** (lem:best). Let `β` be a profile, `j` an arm of mean `μ⋆` with `b = β_j(δ_j) < 1`,
+  `0 < ε ≤ 1/2`, `ε < μ⋆`, and `r`, `C` as above. There is a measurable function `W ≥ 0` of the target stack and of the
+  source stacks of `j` such that `E[e^{(1 + r/2)W}] ≤ C^{M+1}` and, for every law of the randomisation, every
+  Robust-Transfer and all measurable sizes: almost surely, for every `t ≥ K`, `U_j(t) < μ⋆ - ε` implies
+  `W > (1 - b) log t`; almost surely, for every `T`, the number of `t ∈ [K, T)` with `U_j(t) < μ⋆ - ε` is at most
+  `e^{W/(1-b)}`; and for every `T` its expectation is at most `2 C^{M+1} T^b / (r(1 - b))`. *Differences*: the first two
+  claims are almost sure (decision 15).
+- **suboptimal_arm_pulls** (lem:sub). Let `β` be a profile, `j` an arm of mean `μ⋆`, `ε > 0` with `μ_a < μ⋆ - 2ε`, and
+  `0 < η < 𝒦(ν_a, μ⋆ - 2ε)`. On each run of Robust-Transfer with target and source stacks in `[0, 1]` and measurable
+  sizes, for every `T > K`, `N_a(T)` is at most
+  `(Φ_{ε,η}(c_T) log T + log(1/(1 - μ⋆)) ∑_i τ'_i)/(𝒦(ν_a, μ⋆ - 2ε) - η) + τ + 2` plus the number of `t ∈ [K, T)` with
+  `U_j(t) < μ⋆ - ε`. Here `τ` and `τ'_i` are the variables above, with `x = μ⋆ - 2ε`, for the target stack of `a` and
+  for its source stacks. *Differences*: none.
+- **complete_class** (cor:complete (i)). Let the size maps be size rules, let `π` be any sequence of learners, and let
+  `β^π_k(z)` be the supremum of its regret exponents over the instances of `Θ` with the single best arm `k` and
+  `δ_k ≤ z`. Each Robust-Transfer for `β^π` has, at each instance with a single best arm `k`, a regret exponent at most
+  `β^π_k(δ_k)`. *Differences*: none.
+- **complete_class_pulls** (cor:complete (ii)). Same setting. Let `j` be an arm of mean `μ⋆` with `β^π_j(δ_j) < 1`, and
+  let `a` satisfy the alternative on the sizes and the jumps for `β^π`. For every joint law of the source data and of the
+  histories of `π` and of Robust-Transfer, with the right laws of the pairs (source data, history), and every `ε > 0`,
+  the probability that Robust-Transfer pulls `a` more than `N^π_a(T) + ε log T` times tends to `0`. *Differences*: for
+  every coupling, not only the same stacks (decision 16).
 
 ## Open problems
 

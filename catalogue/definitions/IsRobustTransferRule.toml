@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.IsRobustTransferRule"
+module = "Incognita.TransferBandits.RobustRuns"
+roadmap = "TransferBandits"
+paper = "P021-price-of-unknown-drift"
+label = "def:robust"
+meaning = "The choice functions f are those of Robust-Transfer for the profile beta: each arm once, then at each round an arm of largest index."
+conventions = "The form of IsRobustTransfer for a run on the stacks: the arm of the round n is f n (s, v, h), with s the source data, v the online randomisation and h the history. The order of the first K pulls and the rule for the ties are free, and may use v."
+source = "[INC-P021, def:robust]"
+
+[checks]
+witness = ["Incognita.TransferBandits.exists_isRobustTransferRule"]
+known_cases = ["Incognita.TransferBandits.isRobustTransferRule_iff"]
+exclusion = []
+non_vacuity = ["Incognita.P021.best_arm_index_satisfiable", "Incognita.P021.suboptimal_arm_pulls_satisfiable"]
