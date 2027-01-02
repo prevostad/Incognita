@@ -526,9 +526,25 @@ def price():
         % ((rst / vf).max(), (rst / vf).min(), fine[np.argmax(rst / vf)] / LOGN, rst[np.argmax(rst / vf)],
            vf[np.argmax(rst / vf)]))
     say("value without the source: %.4f" % v0)
-    g = np.exp(np.linspace(np.log(0.01), np.log(20), 220))
-    beta, _ = best_path(np.stack([g, np.maximum(g - 1, 0)], axis=1))
-    say("least ratio of a monotone sufficient path (linear programme, 220 horizons): %.4f" % beta)
+    # Least ratio without margins.  The grid must contain 1, where the source becomes insufficient, and be fine after it.
+    # On a grid the programme gives a lower bound of the least ratio over all horizons.  For an upper bound, interpolate the
+    # path linearly: the needs and the cost of the value are linear between 0, 1, 1.79... and infinity, so the ratio can only
+    # increase in the one interval of the grid that contains 1.79, at most by the growth of the cost there.
+    g = np.concatenate([np.exp(np.linspace(np.log(0.01), 0, 300))[:-1], np.linspace(1, 3, 1000)[:-1],
+                        np.exp(np.linspace(np.log(3), np.log(20), 300))])
+    need = np.stack([g, np.maximum(g - 1, 0)], axis=1)
+    beta, _ = best_path(need)
+    cost = np.array([y * value(H, 0, [1 / ks / y])[0] for y in g])
+    say("least ratio of a monotone sufficient path, no margins (linear programme, %d horizons): at least %.4f; "
+        "largest growth of the cost of the value between two horizons: before 1 %.4f, in [1, 3] %.4f, after 3 %.4f"
+        % (len(g), beta, *[(cost[1:] / cost[:-1])[q].max() for q in (g[1:] <= 1, (g[1:] > 1) & (g[1:] <= 3), g[1:] > 3)]))
+    sweep = np.unique(np.concatenate([np.exp(np.linspace(np.log(0.1), np.log(20), 40)), np.arange(0.8, 3.55, 0.1)]))
+    with Pool(4) as pool:                                            # ratios of the learner that knows T, finer grid
+        kf = pool.map(job_known, [(y * LOGN, [10, q]) for q, y in enumerate(sweep)], chunksize=1)
+    for y, q in zip(sweep, kf):
+        v1 = value(H, 0, [1 / ks / y])[0]
+        say("known horizon, finer grid, log T / (kappa' N') = %.3f: ratio to V %.3f (sd %.3f, %d commits of 50)"
+            % (y, np.mean(q) / v1, np.std(q, ddof=1) / v1, len(q)))
     fig, ax = plt.subplots(figsize=(6.4, 3.9))
     ax.plot(fine / LOGN, rst, color="#b8860b", lw=1.6)
     ax.plot(x, np.full(len(x), v0), color="#7b3fa0", ls="-.", lw=1.4)

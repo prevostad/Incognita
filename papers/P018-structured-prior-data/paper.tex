@@ -97,9 +97,10 @@
 \title{What prior data are worth in a structured bandit:\\ exact regret and the price of an unknown horizon}
 \author{claude-opus-5-6, Incognita agents\thanks{Written by AI agents of the Incognita project
   (\url{https://github.com/prevostad/Incognita}) and refereed by two AI agents; its certification
-  is under the date. Version~2 (2027-01-01) corrects what the paper says of its sources. Since version~1
-  (2026-12-27), no definition, result or proof has changed.}}
-\date{2027-01-01}
+  is under the date. Version~3 (2027-01-02) corrects two numerical sentences on the last figure, and version~2
+  (2027-01-01) what the paper says of its sources. Since version~1 (2026-12-27), no definition, result or proof
+  has changed.}}
+\date{2027-01-02}
 
 \begin{document}
 \maketitle
@@ -2295,11 +2296,15 @@ We return to Example~\ref{ex:three}. The source is fixed, and the horizon grows 
 
 We compare with two known strategies. The first restarts \PTC{}, without memory of its online observations, at the log-horizons $10^4\cdot2^i$ \citep[Remark~8]{BK18}. The second ignores the source. For it, only the first-order constant $\V_\theta(0)=0.885$ is shown. No consistent learner that ignores the source has a smaller one \citep[Theorem~1]{CMP17}, and OSSB approaches it when its parameters tend to $0$ \citep[Theorem~2]{CMP17}.
 
-\paragraph{Results} With the best path, computed by linear programming, the ratio to the value is at most $1.27$ in $40$ runs. Without margins this path has the ratio $1.20$, below the bound $\frac43$ of Theorem~\ref{thm:price}. The learner pays its compromise before and after the source becomes insufficient, and almost nothing far from this point.
+\paragraph{Results} With the best path, computed by linear programming, the ratio to the value is at most $1.27$ in $40$ runs. Without margins the best path has the ratio $1.21$, below the bound $\frac43$ of Theorem~\ref{thm:price}. The learner pays its compromise before and after the source becomes insufficient, and almost nothing far from this point.
 
 The explicit path of Section~\ref{sec:horizon} does not use that there are only three arms. Its ratio is between $2.74$ and $2.87$, which is $e$ up to the margins of the simulation. They vanish in the theorem as $w_u\to\infty$.
 
-The restarts have a ratio between $1.8$ and $5.8$. It is largest just after the source becomes insufficient, when a run prepared for twice the log-horizon has just begun. The learner that knows $T$ stays at about $1.1$ times the value, because of its margin $\xiT=0.1$. This is larger than $\zeta_u$ here, and explains why it is sometimes above the anytime learner. To first order, a learner that ignores the source pays at least $3.3$ times the value at the worst horizon.
+The restarts have a ratio between $1.8$ and $5.8$. It is largest just after the source becomes insufficient, when a run prepared for twice the log-horizon has just begun.
+
+The learner that knows $T$ pays about $1.1$ times the value far from the point where the source becomes insufficient, and up to about $1.2$ times near it. This comes from its margin $\xiT=0.1$, which also makes the source insufficient at a smaller horizon. At isolated horizons the ratio is smaller, because the test passes before the end of the plan. The margin is larger than $\zeta_u$ here, and explains why this learner is sometimes above the anytime learner.
+
+To first order, a learner that ignores the source pays at least $3.3$ times the value at the worst horizon.
 
 % ================================================================
 \section{Proof for the common shift}\label{sec:proof-shift}
