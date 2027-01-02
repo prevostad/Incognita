@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.IsRobustTransfer"
+module = "Incognita.TransferBandits.RobustTransfer"
+roadmap = "TransferBandits"
+paper = "P021-price-of-unknown-drift"
+label = "def:robust"
+meaning = "A learner is Robust-Transfer for the profile beta: it pulls each arm once, then at each round an arm of largest index."
+conventions = "A property of the learner, since the ties are broken arbitrarily: the statements are about every such learner. Rounds from 0: at a round n < K the kernel puts mass 1 on the arms not pulled yet, at a round n >= K on the maximisers of robustIndex beta n."
+source = "[INC-P021, def:robust]"
+
+[checks]
+witness = ["Incognita.TransferBandits.exists_isRobustTransfer"]
+known_cases = []
+exclusion = ["Incognita.TransferBandits.IsRobustTransfer.policy_eq_zero"]
+non_vacuity = []

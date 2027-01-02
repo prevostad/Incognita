@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.meanDrift"
+module = "Incognita.TransferBandits.RobustProfile"
+roadmap = "TransferBandits"
+paper = "P021-price-of-unknown-drift"
+label = "def:drift"
+meaning = "The drift of arm k: the vector over the sources i of the positive parts (mu_k - mu'_(k,i))_+."
+conventions = "A function of the source index; it is in the box [0,1]^sigma for laws on [0,1] (meanDrift_mem_Icc)."
+source = "[INC-P021, def:drift]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.meanDrift_eq_zero_of_le"]
+exclusion = []
+non_vacuity = []

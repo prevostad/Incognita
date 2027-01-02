@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.robustIndex"
+module = "Incognita.TransferBandits.RobustTransfer"
+roadmap = "TransferBandits"
+paper = "P021-price-of-unknown-drift"
+label = "def:robust"
+meaning = "The index U_a(t) of Robust-Transfer, read on the source data and on the history of t rounds."
+conventions = "Empirical laws are LMLExplore's empiricalLaw; the history of t rounds is that before the paper's round t + 1. Measurable (measurable_robustIndex)."
+source = "[INC-P021, def:robust]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.robustLevelIndex_zero"]
+exclusion = []
+non_vacuity = []

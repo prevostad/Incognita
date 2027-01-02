@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.unitSourceInstances"
+module = "Incognita.TransferBandits.RobustProfile"
+roadmap = "TransferBandits"
+paper = "P021-price-of-unknown-drift"
+label = "def:model"
+meaning = "The instances Theta: pairs of target laws nu_k and of source laws nu'_(k,i), all on [0,1], with the best target mean below 1."
+conventions = "Kernels nu on the arms alpha and nu' on alpha x sigma (sigma: the sources), both in unitBandits; K >= 2 and M >= 1 are hypotheses of the statements."
+source = "[INC-P021, def:model]"
+
+[checks]
+witness = ["Incognita.P021.nuHalf_mem_unitSourceInstances"]
+known_cases = []
+exclusion = []
+non_vacuity = []

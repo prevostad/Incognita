@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.cheapestExplanation"
+module = "Incognita.TransferBandits.RobustTransfer"
+roadmap = "TransferBandits"
+paper = "P021-price-of-unknown-drift"
+label = "def:robust"
+meaning = "The cheapest explanation V_a(mu, t) of the source data by a target mean mu: the infimum over s in [0,mu]^M of sum_i N'_i K_inf(empirical law i, s_i) + beta_a(mu - s) log t."
+conventions = "In [0, infinity], with l = log t; a term with N'_i = 0 is 0 whatever the law. Measurable in the laws (measurable_cheapestExplanation)."
+source = "[INC-P021, def:robust]"
+
+[checks]
+witness = []
+known_cases = ["Incognita.TransferBandits.cheapestExplanation_zero", "Incognita.TransferBandits.cheapestExplanation_mono"]
+exclusion = []
+non_vacuity = []

@@ -1,0 +1,14 @@
+lean = "Incognita.TransferBandits.IsTightOrNoJump"
+module = "Incognita.TransferBandits.RobustProfile"
+roadmap = "TransferBandits"
+paper = "P021-price-of-unknown-drift"
+label = "ass:regular"
+meaning = "Tight sizes or no jump: for every source i, the ratios N'_(a,i)(T)/log T, T >= 2, are tight, or beta_a has no jump at (mu* - mu'_(a,i))_+ in the coordinate i."
+conventions = "Case (A) is HasTightRatio of P016 (tightness of the laws of the ratios), which is the paper's limit in B since the sizes are nonnegative."
+source = "[INC-P021, ass:regular]"
+
+[checks]
+witness = ["Incognita.P021.main_hypotheses"]
+known_cases = ["Incognita.TransferBandits.noJumpAt_of_continuousOn"]
+exclusion = []
+non_vacuity = []
