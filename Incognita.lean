@@ -879,6 +879,7 @@ public import Incognita.P018.FixedPlan
 public import Incognita.P018.FractionalBidding
 public import Incognita.P018.GenericLower
 public import Incognita.P018.Goods
+public import Incognita.P018.KnownCases
 public import Incognita.P018.LaplaceExp
 public import Incognita.P018.LaplaceLower
 public import Incognita.P018.LateExplorations
