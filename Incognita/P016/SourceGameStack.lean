@@ -21,7 +21,8 @@ of the prior data, of a sequence of independent uniform variables and of the his
 ## Main statements
 
 * `priorLogRatio_sourceData_ae_eq`: under `ν'`, `λ` is the sum of the real log-likelihood ratios.
-* `exists_priorGame_eq_map_priorStackHist`: the bridge between the two forms of the game.
+* `exists_priorGame_eq_map_priorStackHist`: the bridge between the two forms of the game;
+  `priorGame_eq_map_priorStackHist_of_map_eq`: the same for given sampling functions.
 * `priorStackMeasure_sourceLaw`: the stack model whose prior data are source data.
 -/
 
@@ -100,26 +101,26 @@ lemma state_snd_eq_stackHist_act [DecidableEq α] (g : PriorStrategy α) (ω : S
     simp only [MeasurableEquiv.finSuccProd_symm_apply]
     rw [ih, hc]
 
-/-- **The stack model of a randomised learner** [INC-P016, def:model]: a learner with prior data is
-given by measurable choice functions `f` of the prior data, of a sequence of independent uniform
-variables and of the history; for every law of the prior data and every bandit, the law of its game
-is that of the prior data and of the history of the stack model. -/
-lemma exists_priorGame_eq_map_priorStackHist [Finite α] [Nonempty α] [MeasurableSingletonClass α]
-    (π : PriorDataAlgorithm 𝒵 α) :
-    ∃ f : (n : ℕ) → 𝒵 × (ℕ → I) × (Fin n → α × ℝ) → α, (∀ n, Measurable (f n)) ∧
-      ∀ (P : Measure 𝒵) [IsProbabilityMeasure P] (ν : Kernel α ℝ) [IsMarkovKernel ν] (T : ℕ),
-        priorGame P ν π T =
-          (priorStackMeasure P (Measure.infinitePi fun _ : ℕ ↦ (volume : Measure I)) ν).map
-            fun x ↦ (x.1, priorStackHist f T x) := by
+/-- **The stack model of a randomised learner, for given sampling functions**: if `F n x` samples
+the arm of the round `n` from a uniform variable, for the prior data and the history `x`, then the
+law of the game is that of the stack model with the choice functions `F n (z, h) (v n)`. -/
+lemma priorGame_eq_map_priorStackHist_of_map_eq [Finite α] [MeasurableSingletonClass α]
+    {π : PriorDataAlgorithm 𝒵 α} {F : (n : ℕ) → 𝒵 × (Fin n → α × ℝ) → I → α}
+    (hFm : ∀ n, Measurable (Function.uncurry (F n)))
+    (hF : ∀ n x, (volume : Measure I).map (F n x) = π.policy n x) (P : Measure 𝒵)
+    [IsProbabilityMeasure P] (ν : Kernel α ℝ) [IsMarkovKernel ν] (T : ℕ) :
+    priorGame P ν π T =
+      (priorStackMeasure P (Measure.infinitePi fun _ : ℕ ↦ (volume : Measure I)) ν).map
+        fun x ↦ (x.1, priorStackHist
+          (fun n (p : 𝒵 × (ℕ → I) × (Fin n → α × ℝ)) ↦ F n (p.1, p.2.2) (p.2.1 n)) T x) := by
   classical
   have : Countable α := Finite.to_countable
-  choose F hFm hF using fun n ↦ Kernel.exists_measurable_map_eq_unitInterval (π.policy n)
   obtain ⟨f, hf⟩ : ∃ f : (n : ℕ) → 𝒵 × (ℕ → I) × (Fin n → α × ℝ) → α,
       f = fun n p ↦ F n (p.1, p.2.2) (p.2.1 n) := ⟨_, rfl⟩
   have hfm : ∀ n, Measurable (f n) := fun n ↦ hf ▸ (hFm n).comp
     ((measurable_fst.prodMk measurable_snd.snd).prodMk
       ((measurable_pi_apply n).comp measurable_snd.fst))
-  refine ⟨f, hfm, fun P _ ν _ T ↦ ?_⟩
+  rw [← hf]
   have hHm := measurable_priorStackHist hfm T
   have hHz : ∀ z, Measurable fun y : SourceSpace α ↦ priorStackHist f T (z, y) := fun z ↦
     hHm.comp (measurable_const.prodMk measurable_id)
@@ -166,6 +167,24 @@ lemma exists_priorGame_eq_map_priorStackHist [Finite α] [Nonempty α] [Measurab
   refine lintegral_congr fun z ↦ ?_
   rw [key z, Measure.map_apply (hHz z) (measurable_prodMk_left hB)]
   rfl
+
+/-- **The stack model of a randomised learner** [INC-P016, def:model]: a learner with prior data is
+given by measurable choice functions `f` of the prior data, of a sequence of independent uniform
+variables and of the history; for every law of the prior data and every bandit, the law of its game
+is that of the prior data and of the history of the stack model. -/
+lemma exists_priorGame_eq_map_priorStackHist [Finite α] [Nonempty α] [MeasurableSingletonClass α]
+    (π : PriorDataAlgorithm 𝒵 α) :
+    ∃ f : (n : ℕ) → 𝒵 × (ℕ → I) × (Fin n → α × ℝ) → α, (∀ n, Measurable (f n)) ∧
+      ∀ (P : Measure 𝒵) [IsProbabilityMeasure P] (ν : Kernel α ℝ) [IsMarkovKernel ν] (T : ℕ),
+        priorGame P ν π T =
+          (priorStackMeasure P (Measure.infinitePi fun _ : ℕ ↦ (volume : Measure I)) ν).map
+            fun x ↦ (x.1, priorStackHist f T x) := by
+  have : Countable α := Finite.to_countable
+  choose F hFm hF using fun n ↦ Kernel.exists_measurable_map_eq_unitInterval (π.policy n)
+  exact ⟨fun n p ↦ F n (p.1, p.2.2) (p.2.1 n), fun n ↦ (hFm n).comp
+    ((measurable_fst.prodMk measurable_snd.snd).prodMk
+      ((measurable_pi_apply n).comp measurable_snd.fst)),
+    fun P _ ν _ T ↦ priorGame_eq_map_priorStackHist_of_map_eq hFm hF P ν T⟩
 
 /-- The stack model whose prior data are the source data of the sizes `N` is the image of the
 product of the source space and of the target stacks. -/

@@ -966,9 +966,13 @@ public import Incognita.P021.Constant
 public import Incognita.P021.ConstantFormulas
 public import Incognita.P021.Deviations
 public import Incognita.P021.DivergenceMoment
+public import Incognita.P021.ExactPulls
 public import Incognita.P021.Exchange
 public import Incognita.P021.FiniteAlternatives
 public import Incognita.P021.LowerBound
+public import Incognita.P021.RobustRun
+public import Incognita.P021.SuboptimalArm
+public import Incognita.P021.UpperBound
 public import Incognita.P021.Witnesses
 public import Incognita.StochasticBandits.AnytimeGame
 public import Incognita.StochasticBandits.AnytimeGameChecks
