@@ -127,6 +127,8 @@ the paper is then frozen.
 | cor:equiv | lemma | Incognita.P019.exists_learner_of_box ((a) to (b)), Incognita.P019.isLogarithmicBox_of_isBigO ((b) to (a)) | the two directions (`Incognita/P019/Equivalence.lean`), used by `exists_box_iff` |
 | cor:families | lemma | Incognita.P019.isLawClass_mean_lt_and_isRegularPair ((a) and (d)), Incognita.P019.isLawClass_expFamily, Incognita.P019.isRegularPair_expFamily ((b)) | the four sets are classes and their pairs are regular (`Incognita/P019/FamiliesTransfer.lean`), used by `families_transfer`; (c) is `regular_gaussian` |
 | prop:guards | lemma | Incognita.P019.detects_gaussian (G1), Incognita.P019.reserve_gaussian (G2), Incognita.P019.isFragile_gaussianLaws | (b) (`Incognita/P019/GuardGaussian.lean`), used by `guard_gaussian`; the deviations of the means are `Incognita.measureReal_pi_sum_ge_le` (`Incognita/ForMathlib/Probability/Moments/SubGaussianPi.lean`) |
+| prop:guards | lemma | Incognita.P019.exists_weightedStatistic, Incognita.P019.detects_weighted (G1), Incognita.P019.isGuard_weighted (G2), Incognita.P019.isStrongGuard_weighted, Incognita.P019.exists_measureReal_abs_mean_sub_ge_le, Incognita.P019.exists_reserve | (a) for the laws on $[0,1]$, and (c) (`Incognita/P019/GuardTilt.lean`), used by `guard_bounded` and `guard_exp_family`; the bound of $\mathcal K$ for (a) is `Incognita.P019.dInf_mean_lt_lt` (`Incognita/P019/FamiliesTransfer.lean`) |
+| prop:guards | lemma | Incognita.P019.exists_guard_expFamily (the guards), Incognita.P019.exists_forall_mul_le_klDiv, Incognita.P019.isFragile_expFamily (the fragility) | (c) (`Incognita/P019/GuardExpFamily.lean`), used by `guard_exp_family` |
 
 ### Checks of the definitions
 
@@ -781,6 +783,17 @@ Every result of the paper is frozen: no other statement is planned.
   convex class that contains $\delta_M$. Its parts on the classes and the pairs are also parts of the four other
   statements of `cor:families`.
 - `prop:guards`(b) (`Incognita/P019/GuardGaussian.lean`): the paper's proof, with the constant 1 in (G1).
+- `prop:guards`(a), laws on $[0,1]$, and (c) (`Incognita/P019/GuardTilt.lean`, `GuardExpFamily.lean`): one guard for
+  both, $\Psi(y;z)=q(\bar z)\,n\,(1+\bar z-\bar y)$ if $\bar y<\bar z$ and $0$ otherwise. For $[0,1]$ the weight is
+  $q(x)=1+\log\frac1{1-x}$, without the paper's condition that the samples are in $[0,1]$. In (G2), $R'$ is an
+  exponential tilt of $R$ in both cases, instead of the density $1+s(r-y)$ for $[0,1]$. The deviations are Chernoff's
+  bound of LMLExplore. For (c) the weights are $1$ (a guard), $1+\theta-\inf\Theta$, and
+  $1+\psi(\theta)-\theta y_0-\log\rho\{y_0\}$ for an atom at the least element $y_0$ of the support, as functions of the
+  mean (`exists_weight`).
+- `prop:guards`(c), fragility: with $Q=G=P_{\theta_1}$ and $P_i=P_{\theta_1-1-i}$, both limits follow from
+  $A(1+m(P_{\theta_1})-m(P_\theta))\le\mathrm{KL}(P_\theta,P_{\theta_1})$ for $\theta$ small, for every $A$
+  (`exists_forall_mul_le_klDiv`). If the means are bounded below, a bounded divergence would make their infimum $L$ an
+  atom and the least element of the support, by dominated convergence in $\int e^{\theta(y-L)}d\rho$.
 
 ## Open problems
 
@@ -792,4 +805,15 @@ Every result of the paper is frozen: no other statement is planned.
   not for that of [CGMMS13].
 - `families_heavy_tails` also needs that `kinfIndex (momentLaws γ D)` is measurable. P005 proves it for its class
   (`Incognita/P005/WellDefined.lean`).
+- `guard_heavy_tails` is the last open part of `prop:guards`. A route that fits Lean, in about 700 lines (a pull request
+  of its own). (1) Write $w=n^{1/8}$ and $\tau=w^{1/(1+\gamma)}$; let $X$ and $Y$ be the means over the sample of
+  $\chi_\tau$ (the truncation at the level $\tau$) and of $\min(|y|^{1+\gamma},w)$. Ask the two conditions of the guard at
+  this level only: for $t\le\tau$, $|\overline{\chi_t}-X|\le Y/t^\gamma$ for every sample, so there is no union bound
+  over the levels. (2) The estimator is $U=\inf_j(\overline{\chi_{t_j}}+(D+1)/t_j^\gamma)$, $t_j=\min(j+1,\tau)$; the
+  guard is $n\,(1+\log\frac{2M}{M-U(z)})$, $M=D^{1/(1+\gamma)}$, if $X(y)\le U(z)$ and $Y(y)\le D+o(1)$. Hoeffding's
+  inequality gives the errors $O(e^{-\sqrt n/2})$ of (G1), and at a fixed level the exponential one of (G2). (3) For
+  $R'$, the paper's density $1+s(v_0+\lambda(\int\Phi_k\,dR-\Phi_k))$; if $\int\Phi\,dR=D$ and $\int v_0\Phi\,dR>0$, take
+  $\lambda=\int v_0\Phi\,dR/c$ with $c=\int(\Phi-D)(\Phi_{k_1}-D)\,dR>0$ for one $k_1>D$, which bounds the covariance from
+  below for every $k\ge k_1$. (4) `dInf_mean_lt_lt` bounds $\mathcal K$, and `exists_reserve` takes the small $n$ and
+  $n'$ in its constants $C$ and $L$.
 - No node read so far was found ambiguous or false.
