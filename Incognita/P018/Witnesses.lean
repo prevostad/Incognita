@@ -6,6 +6,8 @@ Authors: Incognita contributors
 module
 
 public import Incognita.P016.Witnesses
+public import Incognita.P018.SlowSchedule
+public import Incognita.P018.ValueContinuity
 public import Incognita.TransferBandits.AnytimePlanTestCommitMeasurable
 public import Incognita.TransferBandits.PurchasePrice
 public import Incognita.TransferBandits.StructuredExamples
@@ -28,7 +30,8 @@ The statements on a slow schedule use models with one parameter, for which
 `exists_isSlowSchedule_unit` gives a slow schedule: `pointModel`, whose laws are `δ_0`, and
 `unitModel`, whose arms have the laws of `pairModel` under `pairZero`; with other sources, or none,
 `exists_isSlowSchedule_subsingleton` gives the schedule. Those on anytime learners use
-KL-UCB, consistent in every model (`isConsistentLearner_klucb`). -/
+KL-UCB, consistent in every model (`isConsistentLearner_klucb`). The statements on the text after
+`thm:main` and `thm:almost` use `pairModel` again, with the slow schedule of `slow_schedule`. -/
 
 @[expose] public section
 
@@ -1071,5 +1074,44 @@ lemma source_budget_satisfiable :
   ⟨unitModel, (), 1, fun _ ↦ constSize 0, _, S, le_rfl, hasContinuousDivergences_unit _,
     unitModel_isRegular, fun _ ↦ isSizeRule_constSize 0, fun _ _ _ ↦ by simp [constSize],
     isConsistentLearner_klucb le_rfl _ _, hS⟩
+
+/-! ### The claims of the text that follows the results -/
+
+/-- `pairZero` is regular, since the parameters of `pairModel` are finitely many. -/
+lemma pairModel_isRegular : pairModel.IsRegular pairZero :=
+  (regular_of_dense le_rfl pairModel_continuous pairZero_mem).2.2 inferInstance
+
+/-- Hypotheses of `expected_regret` (the paragraph "In expectation" after thm:main), those of its
+conclusion included: `pairModel` at `pairZero`, which has an alternative, with one sample of each
+source. -/
+lemma expected_regret_satisfiable :
+    ∃ (M : StructuredModel (Bool → TwoPoints) Bool Bool) (θ : Bool → TwoPoints)
+      (ρ : ℕ → SourceSpace Bool → Bool → ℕ) (π : ℕ → PriorDataAlgorithm (Source Bool) Bool)
+      (S : Schedule Bool), 2 ≤ Fintype.card Bool ∧ M.HasContinuousDivergences ∧ M.IsRegular θ ∧
+      (M.alternatives θ).Nonempty ∧ IsSourceStrategy ρ ∧
+      M.IsConsistentLearner (M.sourcePrior ρ) π ∧ M.IsSlowSchedule S :=
+  let ⟨S, hS⟩ := slow_schedule le_rfl pairModel_continuous
+  ⟨pairModel, pairZero, fun _ ↦ constSize 1, _, S, le_rfl, pairModel_continuous,
+    pairModel_isRegular, ⟨_, pairOne_mem⟩, fun _ ↦ isSizeRule_constSize 1,
+    isConsistentLearner_klucb le_rfl _ _, hS⟩
+
+/-- Hypotheses of `value_countable` (the sentence on a countable `Θ_1` after thm:almost), those of
+its conclusion included: `pairModel`, with one sample of each source. -/
+lemma value_countable_satisfiable :
+    ∃ (M : StructuredModel (Bool → TwoPoints) Bool Bool) (S : Schedule Bool)
+      (ρ : ℕ → SourceSpace Bool → Bool → ℕ) (θ : Bool → TwoPoints), 2 ≤ Fintype.card Bool ∧
+      M.HasContinuousDivergences ∧ M.uniqueOptimal.Countable ∧ M.IsSlowSchedule S ∧
+      IsSourceStrategy ρ ∧ θ ∈ M.uniqueOptimal ∧ (M.alternatives θ).Nonempty :=
+  let ⟨S, hS⟩ := slow_schedule le_rfl pairModel_continuous
+  ⟨pairModel, S, fun _ ↦ constSize 1, pairZero, le_rfl, pairModel_continuous, Set.to_countable _,
+    hS, fun _ ↦ isSizeRule_constSize 1, pairZero_mem, ⟨_, pairOne_mem⟩⟩
+
+/-- Hypotheses of `pair_price` (Step 4 of the proof of lem:goods): the points `(1, 0)` and `(0, 2)`,
+of which neither is below the other. -/
+lemma pair_price_satisfiable :
+    ∃ (d : ℕ) (p : Fin 2 → Fin d → ℝ), 1 ≤ d ∧ 0 ≤ p ∧ ∑ k, p 0 k ≤ ∑ k, p 1 k ∧ ¬ p 0 ≤ p 1 := by
+  refine ⟨2, ![![1, 0], ![0, 2]], one_le_two, fun i k ↦ ?_, by simp, fun h ↦ ?_⟩
+  · fin_cases i <;> fin_cases k <;> simp
+  · simpa using (h 0).trans_lt one_pos
 
 end Incognita.P018

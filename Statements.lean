@@ -917,6 +917,7 @@ public import Statements.P018.evidence_ge
 public import Statements.P018.exact_upper
 public import Statements.P018.exchange_prior
 public import Statements.P018.exchange_source
+public import Statements.P018.expected_regret
 public import Statements.P018.finite_upper
 public import Statements.P018.fixed_parameters
 public import Statements.P018.fractional_bidding
@@ -937,6 +938,7 @@ public import Statements.P018.no_prior_data
 public import Statements.P018.no_uniform_learner
 public import Statements.P018.one_plan
 public import Statements.P018.one_tolerance
+public import Statements.P018.pair_price
 public import Statements.P018.price_lower
 public import Statements.P018.price_upper
 public import Statements.P018.product_value
@@ -957,6 +959,7 @@ public import Statements.P018.value_almost
 public import Statements.P018.value_attained
 public import Statements.P018.value_continuous
 public import Statements.P018.value_convex
+public import Statements.P018.value_countable
 public import Statements.P018.value_pointwise
 public import Statements.P018.value_semicontinuous
 public import Statements.P018.values_agree
